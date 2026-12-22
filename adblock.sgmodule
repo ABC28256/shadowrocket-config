@@ -12,5 +12,7 @@
 
 ^https?:\/\/outfliggys\.m\.taobao\.com\/.* _ REJECT-200
 
+^https?:\/\/lban\.spdb\.com\.cn\/mspmk-web-component\/(getAdvList|prefetchAdvList)\.ah _ REJECT-200
+
 [MITM]
-hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn, outfliggys.m.taobao.com
+hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn, outfliggys.m.taobao.com, lban.spdb.com.cn
