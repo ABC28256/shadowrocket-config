@@ -6,11 +6,11 @@
 ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start _ REJECT
 ^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=home_launchConfig _ REJECT
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources\/ _ REJECT
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource _ REJECT-DICT
-^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies _ REJECT-DICT
-^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) _ REJECT-DICT
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource _ REJECT-200
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies _ REJECT-200
+^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) _ REJECT-200
 
-^https?:\/\/outfliggys\.m\.taobao\.com\/.* _ REJECT-DICT
+^https?:\/\/outfliggys\.m\.taobao\.com\/.* _ REJECT-200
 
 [MITM]
 hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn, outfliggys.m.taobao.com
