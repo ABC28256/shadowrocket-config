@@ -1,0 +1,14 @@
+#!name=开屏广告补充模块
+#!desc=京东/飞猪/新浪财经开屏广告接口拦截, 配合 ad-rules.list 规则集使用
+#!author=ABC28256
+
+[URL Rewrite]
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=start _ REJECT
+^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=home_launchConfig _ REJECT
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.trip\.activity\.querytmsresources\/ _ REJECT
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.allresource _ REJECT
+^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies _ REJECT
+^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) _ REJECT-DICT
+
+[MITM]
+hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn
