@@ -1,106 +1,38 @@
-# Shadowrocket 个人配置手册
+# Shadowrocket 黑名单分流配置
 
-黑名单模式配置：只有名单内的国外服务走代理，其余全部本地 DNS 解析、直连。附带去广告（通用开屏广告 + 京东开屏广告）和 YouTube 去广告/后台播放（靠模块）。
+名单内的国外服务走代理，其余全部直连（含国内 App 和未列出的国外站点）。
+去广告部分全部引用第三方维护的规则和模块，本仓库不自制去广告规则。
 
-## 文件说明
+## 文件
 
-| 文件 | 说明 |
-|---|---|
-| `shadowrocket.conf` | 主配置。**不含 CA 证书私钥**，可安全存 git。导入手机后需按下面步骤生成证书 |
-| `README.md` | 本手册 |
+- `shadowrocket.conf`：黑名单分流配置（不含 CA 证书、不含节点订阅）
 
-> 警告：从手机导出的配置会带上 `ca-p12` 和 `ca-passphrase` 两行（证书私钥）。那种文件不要上传 git、不要转发给任何人。提交前先搜索确认没有这两行。
+## 安装
 
-## 配置原理
-
-规则从上往下匹配，第一条命中即停止：
-
-1. **个人代理名单**：常用国外服务（ChatGPT/OpenAI、Copilot、Google、YouTube、GitHub、Telegram、X、Facebook、Instagram、WhatsApp、Netflix、Spotify、Discord、Reddit、维基、Medium、Twitch 等）走代理。按需增删。
-2. **私有网络/局域网**直连。
-3. **屏蔽 QUIC/HTTP3**（UDP 443）：强制 App 走 TCP，让去广告重写和 YouTube 模块能看到流量。觉得某个 App 变慢可注释掉这行。
-4. **去广告双订阅**：Loyalsoldier 的 reject 列表（每日自动构建）+ blackmatrix7 的 AdvertisingLite（针对国内广告 SDK）。误杀或编译慢时可删一条。
-5. **被墙域名订阅**（Loyalsoldier proxy 列表，每日更新）走代理，Telegram IP 段走代理。
-6. **`FINAL,DIRECT` 兜底直连**：这是黑名单模式的核心。国内 App 永不误走代理，本地 DNS 解析结果与直连 IP 始终一致，不会被探测出代理痕迹。代价是名单外的国外站会直连，打不开或慢，需要时把域名加进个人代理名单。
-
-其它关键设置：
-
-- `hijack-dns`：App 硬编码 8.8.8.8 等国外 DNS 时，查询被截回本地回答，防止用国外 DNS 探测代理。
-- `always-reject-url-rewrite = true`：切到全局代理模式时，去广告重写也照样生效。
-- URL 重写两条：拦截京东开屏广告接口 `api.m.jd.com/client.action?functionId=start` 和 `functionId=home_launchConfig`。
-- MITM 主机名只解密三个：`api.m.jd.com`、`*.googlevideo.com`、`youtubei.googleapis.com`。不要改成 `*`，也不要删掉 YouTube 的两个，否则 YouTube 去广告和后台播放失效。
-
-## 首次安装（新手机/重装）
-
-### 1. 导入配置
-1. 把 `shadowrocket.conf` 存到 iPhone「文件」App。
-2. 分享给 Shadowrocket 导入，或在 Shadowrocket「配置」页用导入功能选择该文件。
-3. 在配置列表中选中它，点「使用配置 / 编译配置」。第一次编译要下载约 30 万条订阅规则，等它完成。
-4. 首页「全局路由」选「配置」（选代理/直连时规则不生效）。
-
-### 2. 添加节点订阅
-配置里不含节点。在首页单独添加自己的订阅/节点，并选中一个可用节点。
-
-### 3. 生成并信任 CA 证书（去广告和 YouTube 模块的前提）
-1. 「配置」→ 当前配置右边的 ⓘ → HTTPS 解密 → 证书 → 生成新的 CA 证书 → 安装证书。
-2. iPhone「设置 → 已下载描述文件」安装该描述文件。
-3. 「设置 → 通用 → 关于本机 → 证书信任设置」，打开 Shadowrocket 证书的完全信任。
-4. 回到 Shadowrocket，确认当前配置 ⓘ → HTTPS 解密的**开关是打开的**，主机名是 `api.m.jd.com, *.googlevideo.com, youtubei.googleapis.com`。
-
-### 4. 安装 YouTube 模块
-1. 「配置」→ 向下找到「模块」→ 右上角 +，粘贴：
+1. 小火箭 → 配置 → 右上角 + → 粘贴配置链接下载：
+   `https://raw.githubusercontent.com/ABC28256/shadowrocket-config/main/shadowrocket.conf`
+2. 添加自己的节点订阅，全局路由选「配置」。
+3. 编辑配置 → HTTPS 解密：打开开关，生成 CA 证书，安装并在
+   设置 → 通用 → 关于本机 → 证书信任设置 里完全信任。
+4. 安装去开屏模块（墨鱼去开屏 2.0，第三方维护）：
+   配置 → 模块 → + → 粘贴
+   `https://raw.githubusercontent.com/Zoe993/MoKuai/main/modules/StartUpAds.sgmodule`
+   保存并启用。
+5. 可选：YouTube 去广告/后台播放模块（Maasea 维护）：
    `https://raw.githubusercontent.com/Maasea/sgmodule/master/YouTube.Enhance.sgmodule`
-2. 下载后确认模块已勾选启用。
-3. 模块默认屏蔽底部上传按钮，不想要的话在模块「编辑参数」里把「屏蔽上传按钮」改成 false。
 
-### 5. 重连并重启 App
-Shadowrocket 断开重连一次；京东、YouTube 从后台划掉重新打开（已建立的连接和缓存不受新规则影响）。
+## 第三方规则来源（配置内已引用，自动更新）
 
-## 验证清单
+- Loyalsoldier 规则集：private / reject / proxy / telegramcidr
+  https://github.com/Loyalsoldier/surge-rules
+- blackmatrix7 AdvertisingLite 去广告规则集
+  https://github.com/blackmatrix7/ios_rule_script
+- 墨鱼去开屏 2.0 模块（ddgksf2013）
+  https://github.com/Zoe993/MoKuai
 
-逐项确认，全部通过才算装好：
+## 注意
 
-- [ ] 京东冷启动（划掉重开）无开屏广告
-- [ ] 其它常用 App 开屏广告明显减少
-- [ ] YouTube 无贴片广告、信息流无广告
-- [ ] YouTube 息屏/切后台继续播放；画中画可用（YouTube 内「设置 → 播放 → 画中画」「设置 → 后台播放和下载 → 后台播放」需打开）
-- [ ] 微信、淘宝、京东、B站打开速度正常（直连）
-- [ ] Google、ChatGPT、GitHub 能打开（代理）
-- [ ] 全局路由是「配置」，HTTPS 解密开关开着，模块勾选着
-
-## 日常维护
-
-- **国外站打不开**：把域名加到配置 `[Rule]` 个人代理名单里，格式 `DOMAIN-SUFFIX,域名,PROXY`，保存后重新使用配置并重连。
-- **更新规则订阅**：配置页对当前配置执行更新规则集/重新编译即可，订阅源每日自动更新。
-- **更新 YouTube 模块**：模块页对模块执行更新；YouTube 大版本更新后模块可能暂时失效，等作者更新。
-- **改配置前**：先复制一份旧配置留作回滚，改完验证通过再删旧的。
-
-## 换证书 / 删除旧证书
-
-顺序：先装新、验证、再删旧。
-
-1. 当前配置 ⓘ → HTTPS 解密 → 证书 → 生成新的 CA 证书 → 安装。
-2. 系统设置里安装新描述文件，并在证书信任设置里打开新证书的完全信任。
-3. 重连，验证京东和 YouTube 去广告正常。
-4. 「设置 → 通用 → VPN 与设备管理」找到旧的 Shadowrocket 描述文件（看安装日期区分）→ 移除描述文件。
-5. 回证书信任设置确认只剩新证书且信任开着。
-
-注意：换证书后不要重新导入旧的配置文件，会把证书换回去。备份配置时从手机重新导出，并删掉 `ca-p12`/`ca-passphrase` 两行再存 git。
-
-## 故障排查
-
-| 现象 | 先检查 |
-|---|---|
-| YouTube 广告回来 + 息屏播放失效 | HTTPS 解密开关是否开着；主机名里 YouTube 两个域名是否还在；模块是否勾选；证书信任是否打开。这四样任一断了，模块脚本都不跑 |
-| 京东开屏广告回来 | HTTPS 解密开关；主机名里 `api.m.jd.com` 是否还在；URL 重写两条是否都在；清京东缓存或重装京东（已缓存的广告素材删不掉） |
-| 全部 App 广告回来 | 全局路由是否被切到代理/直连；规则集是否编译成功 |
-| 某个国外站打不开 | 黑名单模式正常现象，把域名加进个人代理名单 |
-| 国内 App 变慢 | 是否误加了代理规则；QUIC 屏蔽那行可注释掉对比 |
-| 某个 App 功能异常 | 可能是去广告订阅误杀其域名。先切回旧配置确认，再考虑删一条广告订阅或给该域名加直连例外置顶 |
-| 换手机恢复后去广告失效 | 证书没生成/没信任，或模块没装。按「首次安装」第 3、4 步补齐 |
-
-## 安全说明
-
-- MITM 解密范围只有三个域名，不要扩大到 `*`。
-- CA 私钥（`ca-p12`）等同于能冒充任意 HTTPS 站点的钥匙：不上传 git、不转发、不截图。
-- 节点订阅链接含凭据，同样不要写进配置仓库。
-- 本仓库只存无证书的配置骨架和手册；节点、订阅、证书都在手机本地单独管理。
+- 银行类 App（如浦大喜奔）会检测 VPN 并暂停使用，用时先关小火箭。
+- 国外站点打不开多半是不在代理名单里，在配置规则区加
+  `DOMAIN-SUFFIX,域名,PROXY` 即可。
+- 不要把含 CA 私钥（ca-p12 / ca-passphrase）的配置上传到公开仓库。
