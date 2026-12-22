@@ -10,5 +10,7 @@
 ^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.fliggy\.crm\.screen\.availablesplashstrategies _ REJECT-DICT
 ^https?:\/\/ad\.cj\.sina\.cn\/(osa\/adpreload|fax\/impress) _ REJECT-DICT
 
+^https?:\/\/outfliggys\.m\.taobao\.com\/.* _ REJECT-DICT
+
 [MITM]
-hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn
+hostname = %APPEND% api.m.jd.com, acs.m.taobao.com, ad.cj.sina.cn, outfliggys.m.taobao.com
