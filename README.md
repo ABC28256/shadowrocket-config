@@ -36,3 +36,13 @@
 - 国外站点打不开多半是不在代理名单里，在配置规则区加
   `DOMAIN-SUFFIX,域名,PROXY` 即可。
 - 不要把含 CA 私钥（ca-p12 / ca-passphrase）的配置上传到公开仓库。
+
+## 来源与致谢
+
+本仓库只是组装配置，规则与模块的版权归各自作者所有，使用时请遵循其仓库的许可证：
+
+- GFWList：https://github.com/gfwlist/gfwlist
+- Loyalsoldier surge-rules：https://github.com/Loyalsoldier/surge-rules
+- blackmatrix7 ios_rule_script：https://github.com/blackmatrix7/ios_rule_script
+- 墨鱼去开屏（ddgksf2013）：https://github.com/Zoe993/MoKuai
+- Maasea YouTube Enhance：https://github.com/Maasea/sgmodule
