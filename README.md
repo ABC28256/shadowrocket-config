@@ -24,7 +24,7 @@
 
 ## 第三方规则来源（配置内已引用，自动更新）
 
-- Loyalsoldier 规则集：reject
+- Loyalsoldier 规则集：reject / proxy（proxy 由 GFWList 等被封锁域名清单整理）
   https://github.com/Loyalsoldier/surge-rules
 - blackmatrix7 AdvertisingLite 去广告规则集
   https://github.com/blackmatrix7/ios_rule_script
