@@ -5,7 +5,8 @@
 
 ## 文件
 
-- `shadowrocket.conf`：黑名单分流配置（不含 CA 证书、不含节点订阅）
+- `shadowrocket.conf`：分流配置（不含 CA 证书、不含节点订阅）
+- `proxy-list.list`：黑名单域名清单（走代理的国外服务），改完在小火箭里刷新规则集即可，不用手工改 App
 
 ## 安装
 
@@ -23,7 +24,7 @@
 
 ## 第三方规则来源（配置内已引用，自动更新）
 
-- Loyalsoldier 规则集：private / reject / proxy / telegramcidr
+- Loyalsoldier 规则集：reject
   https://github.com/Loyalsoldier/surge-rules
 - blackmatrix7 AdvertisingLite 去广告规则集
   https://github.com/blackmatrix7/ios_rule_script
